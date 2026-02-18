@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+    font-family: sans-serif;
+    padding:20px;
+}
+input, button{
+    width:100%;
+    font-size:18px;
+    padding:12px;
+    margin-top:8px;
+    box-sizing:border-box;
+}
+button{
+    background:#2c3e50;
+    color:white;
+    border:none;
+}
+pre{
+    margin-top:20px;
+    background:#f4f4f4;
+    padding:15px;
+    white-space:pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<h2>Subset Sum Finder</h2>
+
+<label>Numbers</label>
+<input id="nums"
+value="77,92,208,307,204,313,212,313,204,305,212,304">
+
+<label>Target</label>
+<input id="target" type="number" placeholder="0〜2500">
+
+<button onclick="solve()">Calculate</button>
+
+<pre id="result"></pre>
+
+<script>
+function solve() {
+
+    const nums = document.getElementById("nums")
+        .value.split(",")
+        .map(x => parseInt(x.trim()))
+        .filter(x => !isNaN(x));
+
+    const target = parseInt(document.getElementById("target").value);
+
+    if (isNaN(target)) {
+        document.getElementById("result").textContent = "Targetを入力してください";
+        return;
+    }
+
+    let possible = {0: []};
+
+    for (let n of nums) {
+        let next = {...possible};
+        for (let s in possible) {
+            s = parseInt(s);
+            next[s + n] = [...possible[s], n];
+        }
+        possible = next;
+    }
+
+    let bestSum = null;
+    let bestDiff = Infinity;
+
+    for (let s in possible) {
+        let diff = Math.abs(target - s);
+        if (diff < bestDiff) {
+            bestDiff = diff;
+            bestSum = s;
+        }
+    }
+
+    document.getElementById("result").textContent =
+        "Closest Sum: " + bestSum + "\n" +
+        "Difference: " + bestDiff + "\n" +
+        "Combination: " + possible[bestSum];
+}
+</script>
+
+</body>
+</html>
